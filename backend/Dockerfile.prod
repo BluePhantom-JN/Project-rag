@@ -1,0 +1,61 @@
+# =============================================================================
+# Stage 1: Build & Dependency Resolution
+# =============================================================================
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+# Install compilation tools and SSL dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    libmagic1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv for ultra-fast, reproducible dependency installation
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+
+# Copy project manifest and install dependencies into virtual environment
+COPY pyproject.toml .
+RUN uv venv /opt/venv && \
+    uv pip install --no-cache -r pyproject.toml
+
+# =============================================================================
+# Stage 2: Hardened Production Runtime
+# =============================================================================
+FROM python:3.11-slim AS runtime
+
+# System libraries for file parsing and cryptography
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libmagic1 \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create dedicated non-root user and group
+RUN groupadd -r ekip && useradd -r -g ekip -s /bin/false -d /app ekip
+
+WORKDIR /app
+
+# Copy virtualenv from builder
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Copy application source code
+COPY app /app/app
+
+# Ownership and permissions
+RUN chown -R ekip:ekip /app
+
+USER ekip
+
+EXPOSE 8000
+
+# Health check probe
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/api/v1/health || exit 1
+
+# Production WSGI server with 4 worker processes
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "4", "--timeout-keep-alive", "65"]

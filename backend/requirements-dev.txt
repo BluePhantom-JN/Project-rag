@@ -1,0 +1,32 @@
+# ==============================================================================
+# EKIP — Development & Testing Dependencies
+# Install with: pip install -r requirements.txt -r requirements-dev.txt
+# ==============================================================================
+
+# --- Testing ------------------------------------------------------------------
+pytest==8.3.4
+pytest-asyncio==0.24.0             # Async test support
+pytest-cov==6.0.0                  # Coverage reporting
+pytest-mock==3.14.0                # Mocking utilities
+freezegun==1.5.1                   # Freeze time for token expiry tests
+
+# --- HTTP Testing -------------------------------------------------------------
+httpx==0.28.1                      # Required for FastAPI TestClient (async)
+
+# --- Test Containers (integration tests) -------------------------------------
+testcontainers==4.8.1              # Spin up real Docker containers in tests
+
+# --- Linting & Formatting ----------------------------------------------------
+ruff==0.8.4                        # Replaces flake8 + isort + pyupgrade
+
+# --- Type Checking ------------------------------------------------------------
+mypy==1.13.0
+types-passlib==1.7.7.20240819
+types-python-jose==3.3.4.20240106
+types-redis==4.6.0.20241004
+types-aiofiles==24.1.0.20241221
+
+# --- Development Utilities ---------------------------------------------------
+ipython==8.30.0
+rich==13.9.4                       # Pretty terminal output
+pre-commit==4.0.1
