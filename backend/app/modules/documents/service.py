@@ -37,7 +37,7 @@ class DocumentService:
         return doc
 
     async def list_documents(
-        self, kb_id: str, org_id: str, skip: int = 0, limit: int = 50
+        self, kb_id: str | None, org_id: str, skip: int = 0, limit: int = 50
     ) -> tuple[list[Document], int]:
         docs = await self._docs.find_by_kb(kb_id, org_id, skip=skip, limit=limit)
         total = await self._docs.count_by_kb(kb_id, org_id)

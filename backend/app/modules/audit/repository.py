@@ -20,7 +20,8 @@ class AuditRepository(BaseRepository[AuditEvent]):
 
     async def log_event(self, event: AuditEvent) -> AuditEvent:
         """Insert a single audit record."""
-        return await self.create(event)
+        await self.collection.insert_one(self._model_to_doc(event))
+        return event
 
     async def query_logs(
         self,
@@ -52,7 +53,7 @@ class AuditRepository(BaseRepository[AuditEvent]):
             query["timestamp"] = date_filter
 
         return await self.find_many(
-            query=query,
+            filter_=query,
             skip=skip,
             limit=limit,
             sort=[("timestamp", DESCENDING)]
@@ -85,7 +86,7 @@ class AuditRepository(BaseRepository[AuditEvent]):
                 date_filter["$lte"] = to_date
             query["timestamp"] = date_filter
 
-        return await self.count(query=query)
+        return await self.count(query)
 
 
 # Re-export AuditService for backwards compatibility with earlier module stubs

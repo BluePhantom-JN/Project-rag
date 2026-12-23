@@ -29,7 +29,7 @@ class RetrievalConfigSchema(BaseModel):
 class KBCreateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     description: str = Field(default="", max_length=500)
-    embedding_model: str = Field(default="text-embedding-004")
+    embedding_model: str = Field(default="gemini-embedding-001")
     embedding_dimensions: int = Field(default=768, ge=128, le=3072)
     chunking_config: ChunkingConfigSchema = Field(default_factory=ChunkingConfigSchema)
     retrieval_config: RetrievalConfigSchema = Field(default_factory=RetrievalConfigSchema)

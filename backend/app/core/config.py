@@ -23,10 +23,10 @@ test-specific settings object without restarting the process.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     # API
     # -------------------------------------------------------------------------
     api_v1_prefix: str = "/api/v1"
-    allowed_origins: list[str] = Field(default=["http://localhost:4200"])
+    allowed_origins: Annotated[list[str], NoDecode] = Field(default=["http://localhost:4200"])
 
     # -------------------------------------------------------------------------
     # Security
@@ -116,13 +116,13 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(...)
 
     # Embedding configuration
-    default_embedding_model: str = "text-embedding-004"
+    default_embedding_model: str = "gemini-embedding-001"
     default_embedding_dimensions: int = 768
     embedding_batch_size: int = 100       # Chunks per Gemini embed API call
     embedding_max_concurrency: int = 5    # Max simultaneous embed requests
 
     # Generation configuration
-    default_llm_model: str = "gemini-2.0-flash"
+    default_llm_model: str = "gemini-3.5-flash-lite"
     llm_max_output_tokens: int = 8192
     llm_temperature: float = 0.1  # Low temperature = more deterministic answers
 
@@ -130,7 +130,7 @@ class Settings(BaseSettings):
     # Document processing
     # -------------------------------------------------------------------------
     max_file_size_mb: int = 50
-    allowed_file_types: list[str] = Field(default=["pdf", "docx", "txt", "csv", "md"])
+    allowed_file_types: Annotated[list[str], NoDecode] = Field(default=["pdf", "docx", "txt", "csv", "md"])
 
     # -------------------------------------------------------------------------
     # Retrieval defaults

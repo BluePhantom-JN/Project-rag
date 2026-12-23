@@ -65,6 +65,25 @@ class AuditService:
             # In fail-safe mode, return unsaved event object rather than breaking primary workflow
             return event
 
+    async def log(
+        self,
+        action: Any,
+        *,
+        org_id: Optional[str] = None,
+        outcome: Any = "success",
+        **kwargs: Any,
+    ) -> AuditEvent:
+        """
+        Convenience wrapper used by domain services: accepts enum action/outcome
+        and an optional org_id (e.g. failed logins have no org context).
+        """
+        return await self.record_event(
+            org_id=org_id or "",
+            action=getattr(action, "value", action),
+            status=getattr(outcome, "value", outcome),
+            **kwargs,
+        )
+
     async def query_audit_logs(
         self,
         org_id: str,

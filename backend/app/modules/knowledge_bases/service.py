@@ -28,7 +28,7 @@ class KBService:
         user_id: str,
         name: str,
         description: str = "",
-        embedding_model: str = "text-embedding-004",
+        embedding_model: str = "gemini-embedding-001",
         embedding_dimensions: int = 768,
         chunking_config: ChunkingConfig | None = None,
         retrieval_config: RetrievalConfig | None = None,
@@ -97,7 +97,7 @@ class KBService:
             org_id=org_id,
             user_id=user_id,
             resource_id=kb_id,
-            details={"updated_fields": [k for k in ("name", "description") if locals()[k]]},
+            details={"updated_fields": [k for k, v in (("name", name), ("description", description)) if v]},
             ip_address=ip_address,
         )
 

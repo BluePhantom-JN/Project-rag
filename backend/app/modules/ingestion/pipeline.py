@@ -42,12 +42,15 @@ class DocumentProcessor:
         self._kafka = kafka
 
     async def process_document(self, event_data: dict) -> list[Chunk]:
-        doc_id = event_data["doc_id"]
-        org_id = event_data["org_id"]
-        kb_id = event_data["kb_id"]
-        filename = event_data["filename"]
-        file_type_str = event_data["file_type"]
-        s3_storage_key = event_data["s3_storage_key"]
+        # Accept both the flat format and the DocumentUploadedEvent schema
+        # (knowledge_base_id + nested payload.file_name/file_type/storage_path).
+        p = event_data.get("payload") or {}
+        doc_id = event_data.get("doc_id") or event_data["document_id"]
+        org_id = event_data.get("org_id") or event_data["tenant_id"]
+        kb_id = event_data.get("kb_id") or event_data["knowledge_base_id"]
+        filename = event_data.get("filename") or p["file_name"]
+        file_type_str = event_data.get("file_type") or p["file_type"]
+        s3_storage_key = event_data.get("s3_storage_key") or p["storage_path"]
         correlation_id = event_data.get("correlation_id", doc_id)
 
         # 1. Idempotency Check

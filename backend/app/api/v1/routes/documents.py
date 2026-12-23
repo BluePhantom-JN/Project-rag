@@ -122,6 +122,27 @@ async def list_kb_documents(
     )
 
 
+@router.get(
+    "/documents",
+    response_model=PaginatedResponse[DocumentOut],
+    summary="List documents in the organization, optionally filtered by knowledge base",
+)
+async def list_org_documents(
+    ctx: OrgContextHeader,
+    kb_id: str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=100, ge=1, le=100),
+    doc_svc: DocumentService = Depends(get_document_service),
+) -> PaginatedResponse[DocumentOut]:
+    ctx.require_permission(Permission.VIEW_DOCUMENT)
+    skip = (page - 1) * page_size
+    docs, total = await doc_svc.list_documents(kb_id=kb_id, org_id=ctx.org_id, skip=skip, limit=page_size)
+    return PaginatedResponse(
+        data=[_doc_to_out(d) for d in docs],
+        pagination=PaginationMeta.from_total(total=total, page=page, page_size=page_size),
+    )
+
+
 # =============================================================================
 # Document Details & Deletion
 # =============================================================================

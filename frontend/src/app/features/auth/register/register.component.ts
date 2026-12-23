@@ -277,7 +277,7 @@ export class RegisterComponent {
 
     const val = this.registerForm.value;
     this.authService.register({
-      full_name: val.full_name!,
+      display_name: val.full_name!,
       organization_name: val.organization_name!,
       email: val.email!,
       password: val.password!

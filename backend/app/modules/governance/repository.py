@@ -19,7 +19,13 @@ class GovernanceRepository(BaseRepository[RetentionPolicy]):
 
     async def get_by_org(self, org_id: str) -> Optional[RetentionPolicy]:
         """Fetch policy by tenant organization."""
-        return await self.find_one({"org_id": org_id})
+        raw = await self.collection.find_one({"org_id": org_id})
+        if not raw:
+            return None
+        # Policies store their own string "id"; Mongo's _id may be an ObjectId
+        # on records written before this fix, so never map _id -> id here.
+        raw.pop("_id", None)
+        return RetentionPolicy.model_validate(raw)
 
     async def upsert_policy(self, policy: RetentionPolicy) -> RetentionPolicy:
         """Insert or update policy for an organization."""
@@ -27,7 +33,7 @@ class GovernanceRepository(BaseRepository[RetentionPolicy]):
         policy.updated_at = now
         await self.collection.update_one(
             {"org_id": policy.org_id},
-            {"$set": policy.model_dump()},
+            {"$set": policy.model_dump(), "$setOnInsert": {"_id": policy.id}},
             upsert=True
         )
         return policy

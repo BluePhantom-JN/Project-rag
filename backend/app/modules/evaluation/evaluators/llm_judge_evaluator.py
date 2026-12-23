@@ -71,7 +71,7 @@ class LLMJudgeEvaluator(BaseEvaluator):
 
     def __init__(self, model_name: Optional[str] = None):
         settings = get_settings()
-        self.model_name = model_name or settings.gemini_chat_model
+        self.model_name = model_name or settings.default_llm_model
         api_key = settings.gemini_api_key or "dummy-key-for-test"
         self.client = genai.Client(api_key=api_key)
         self.fallback_evaluator = RuleBasedEvaluator()

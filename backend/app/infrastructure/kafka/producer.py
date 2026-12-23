@@ -87,8 +87,8 @@ class KafkaProducerWrapper:
             enable_idempotence=True,
             # Wait for all in-sync replicas to confirm write
             acks="all",
-            # Retry configuration
-            retries=5,
+            # Retry backoff (aiokafka has no `retries` arg; it retries until
+            # request_timeout_ms elapses)
             retry_backoff_ms=200,
             # Request timeout
             request_timeout_ms=30_000,
@@ -126,9 +126,11 @@ class KafkaProducerWrapper:
     async def publish(
         self,
         topic: KafkaTopic,
-        message: dict[str, Any],
+        message: dict[str, Any] | None = None,
         *,
         partition_key: str | None = None,
+        key: str | None = None,
+        value: dict[str, Any] | None = None,
     ) -> None:
         """
         Publish a single message to a Kafka topic.
@@ -146,6 +148,11 @@ class KafkaProducerWrapper:
         same partition.  Kafka guarantees ordering within a partition, so the
         document worker always sees events in the correct sequence.
         """
+        # Callers in ingestion/indexing use the aiokafka-style key=/value= names.
+        message = message if message is not None else value
+        partition_key = partition_key or key
+        if message is None:
+            raise ValueError("publish() requires a message (or value=)")
         if not self._producer:
             raise RuntimeError(
                 "Kafka producer is not started. "

@@ -94,7 +94,8 @@ export class AuthService {
 
   loadOrganizations(): Observable<Organization[]> {
     return this.http.get<ApiResponse<Organization[]>>('/api/v1/organizations').pipe(
-      map((res) => res.data || []),
+      // API returns `id`; the UI uses `org_id` (sent as X-Organization-ID)
+      map((res) => (res.data || []).map((o: any) => ({ ...o, org_id: o.org_id ?? o.id }) as Organization)),
       tap((orgs) => {
         this.organizations.set(orgs);
         const savedOrgId = localStorage.getItem(this.ACTIVE_ORG_KEY);

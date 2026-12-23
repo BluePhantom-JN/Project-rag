@@ -37,7 +37,7 @@ class KnowledgeBase(BaseModel):
     org_id: str
     name: str
     description: str = ""
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 768
     chunking_config: ChunkingConfig = Field(default_factory=ChunkingConfig)
     retrieval_config: RetrievalConfig = Field(default_factory=RetrievalConfig)

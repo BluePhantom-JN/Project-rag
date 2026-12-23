@@ -64,7 +64,7 @@ class GeminiEmbeddingProvider(EmbeddingProvider):
         """Call Gemini embed_content for a single batch with exponential backoff retry."""
         config = types.EmbedContentConfig(
             task_type=task_type,
-            output_dimensionality=self._dim if self._dim != 768 else None,
+            output_dimensionality=self._dim,
         )
 
         for attempt in range(1, max_retries + 1):

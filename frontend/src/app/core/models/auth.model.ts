@@ -1,9 +1,9 @@
 export type UserRole = 'super_admin' | 'org_admin' | 'kb_admin' | 'editor' | 'viewer';
 
 export interface User {
-  user_id: string;
+  id: string;
   email: string;
-  full_name: string;
+  display_name: string;
   is_active: boolean;
   is_verified: boolean;
   created_at: string;
@@ -33,7 +33,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string;
   password: string;
-  full_name: string;
+  display_name: string;
   organization_name?: string;
 }
 

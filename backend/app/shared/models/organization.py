@@ -47,7 +47,7 @@ class OrgSettings(BaseModel):
     max_knowledge_bases: int = 10
     max_documents_per_kb: int = 1_000
     max_file_size_mb: int = 50
-    allowed_embedding_models: list[str] = ["text-embedding-004"]
+    allowed_embedding_models: list[str] = ["gemini-embedding-001"]
 
 
 class OrgUsage(BaseModel):

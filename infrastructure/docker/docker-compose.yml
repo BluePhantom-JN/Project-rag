@@ -164,7 +164,8 @@ services:
       - ekip-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/healthz"]
+      # qdrant image has no curl/wget — probe /healthz with bash's /dev/tcp
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -193,7 +194,8 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio:latest
+    # minio/minio was removed from Docker Hub; Bitnami legacy build is a drop-in
+    image: bitnamilegacy/minio:2025.7.23
     container_name: ekip-minio
     ports:
       - "9000:9000"         # S3 API
@@ -201,12 +203,12 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-ekip_minio_user}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-changeme_in_env}
+      MINIO_DEFAULT_BUCKETS: ekip-documents
     volumes:
-      - minio-data:/data
+      - minio-data:/bitnami/minio/data
     networks:
       - ekip-network
     restart: unless-stopped
-    command: server /data --console-address ":9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 10s
@@ -221,7 +223,7 @@ services:
   # ===========================================================================
 
   kafka:
-    image: bitnami/kafka:3.8
+    image: bitnamilegacy/kafka:3.8   # bitnami/* images were removed from Docker Hub
     container_name: ekip-kafka
     ports:
       - "9092:9092"         # Broker (internal Docker network)

@@ -68,6 +68,16 @@ class ObjectStorageProvider(ABC):
         """
         ...
 
+    # Convenience helpers bound to the configured bucket (used by ingestion).
+    async def upload(self, key: str, data: bytes, content_type: str) -> str:
+        import io
+        from app.core.config import get_settings
+        return await self.upload_file(get_settings().s3_bucket_name, key, io.BytesIO(data), content_type)
+
+    async def download(self, key: str) -> bytes:
+        from app.core.config import get_settings
+        return await self.download_file(get_settings().s3_bucket_name, key)
+
     @abstractmethod
     async def download_file(self, bucket: str, key: str) -> bytes:
         """Download a file and return its raw bytes."""

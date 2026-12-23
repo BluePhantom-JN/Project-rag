@@ -41,10 +41,10 @@ import { Organization } from '../../core/models/auth.model';
         @if (authService.currentUser(); as user) {
           <div class="user-pill">
             <div class="avatar">
-              {{ user.full_name ? user.full_name.charAt(0) : 'U' }}
+              {{ user.display_name ? user.display_name.charAt(0) : 'U' }}
             </div>
             <div class="user-info">
-              <span class="user-name">{{ user.full_name }}</span>
+              <span class="user-name">{{ user.display_name }}</span>
               <span class="user-role badge badge-info">{{ authService.userRole() }}</span>
             </div>
             <button class="logout-btn" (click)="authService.logout()" title="Logout">

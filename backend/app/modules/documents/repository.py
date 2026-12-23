@@ -70,18 +70,26 @@ class DocumentRepository(BaseRepository[Document]):
     async def find_by_id_and_org(self, doc_id: str, org_id: str) -> Document | None:
         return await self.find_one({"_id": doc_id, "org_id": org_id, "deleted_at": None})
 
+    @staticmethod
+    def _kb_filter(kb_id: str | None, org_id: str) -> dict:
+        # kb_id=None lists every document in the organization
+        f = {"org_id": org_id, "deleted_at": None}
+        if kb_id:
+            f["kb_id"] = kb_id
+        return f
+
     async def find_by_kb(
-        self, kb_id: str, org_id: str, skip: int = 0, limit: int = 50
+        self, kb_id: str | None, org_id: str, skip: int = 0, limit: int = 50
     ) -> list[Document]:
         return await self.find_many(
-            {"kb_id": kb_id, "org_id": org_id, "deleted_at": None},
+            self._kb_filter(kb_id, org_id),
             skip=skip,
             limit=limit,
             sort=[("created_at", DESCENDING)],
         )
 
-    async def count_by_kb(self, kb_id: str, org_id: str) -> int:
-        return await self.count({"kb_id": kb_id, "org_id": org_id, "deleted_at": None})
+    async def count_by_kb(self, kb_id: str | None, org_id: str) -> int:
+        return await self.count(self._kb_filter(kb_id, org_id))
 
     async def find_by_checksum(
         self, checksum: str, kb_id: str, org_id: str
@@ -224,7 +232,9 @@ class IngestionJobRepository(BaseRepository[IngestionJob]):
         await self.collection.update_one({"_id": job_id}, {"$set": updates})
 
     async def find_latest_by_doc(self, doc_id: str, org_id: str) -> IngestionJob | None:
-        return await self.find_one(
+        jobs = await self.find_many(
             {"doc_id": doc_id, "org_id": org_id},
+            limit=1,
             sort=[("started_at", DESCENDING)],
         )
+        return jobs[0] if jobs else None

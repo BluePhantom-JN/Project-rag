@@ -109,7 +109,7 @@ def track_retrieval_duration(org_id: str, strategy: str = "hybrid") -> Generator
 
 
 @contextmanager
-def track_generation_duration(org_id: str, model: str = "gemini-2.0-flash") -> Generator[None, None, None]:
+def track_generation_duration(org_id: str, model: str = "gemini-3.5-flash-lite") -> Generator[None, None, None]:
     """Measure LLM generation phase latency."""
     start = time.perf_counter()
     try:

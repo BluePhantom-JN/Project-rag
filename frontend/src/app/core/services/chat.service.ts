@@ -10,6 +10,7 @@ import {
 } from '../models/chat.model';
 import { ApiResponse } from '../models/api-response.model';
 import { AuthService } from './auth.service';
+import { toConversation, toCitation, toFeedbackRating, toMessage } from './api-adapters';
 
 export interface StreamCallbacks {
   onToken: (token: string) => void;
@@ -28,20 +29,20 @@ export class ChatService {
 
   listConversations(kbId?: string): Observable<Conversation[]> {
     const url = kbId ? `/api/v1/chat/conversations?kb_id=${kbId}` : '/api/v1/chat/conversations';
-    return this.http.get<ApiResponse<Conversation[]>>(url).pipe(
-      map((res) => res.data || [])
+    return this.http.get<ApiResponse<any[]>>(url).pipe(
+      map((res) => (res.data || []).map(toConversation))
     );
   }
 
   getConversation(convId: string): Observable<Conversation> {
-    return this.http.get<ApiResponse<Conversation>>(`/api/v1/chat/conversations/${convId}`).pipe(
-      map((res) => res.data)
+    return this.http.get<ApiResponse<any>>(`/api/v1/chat/conversations/${convId}`).pipe(
+      map((res) => toConversation(res.data))
     );
   }
 
   createConversation(req: CreateConversationRequest): Observable<Conversation> {
-    return this.http.post<ApiResponse<Conversation>>('/api/v1/chat/conversations', req).pipe(
-      map((res) => res.data)
+    return this.http.post<ApiResponse<any>>('/api/v1/chat/conversations', req).pipe(
+      map((res) => toConversation(res.data))
     );
   }
 
@@ -52,11 +53,11 @@ export class ChatService {
   }
 
   submitFeedback(convId: string, msgId: string, rating: 'positive' | 'negative', comment?: string): Observable<Feedback> {
-    return this.http.post<ApiResponse<Feedback>>(`/api/v1/chat/conversations/${convId}/messages/${msgId}/feedback`, {
-      rating,
+    return this.http.post<ApiResponse<any>>(`/api/v1/chat/conversations/${convId}/messages/${msgId}/feedback`, {
+      rating: toFeedbackRating(rating),
       comment
     }).pipe(
-      map((res) => res.data)
+      map((res) => ({ ...res.data, rating, submitted_at: res.data?.created_at }) as Feedback)
     );
   }
 
@@ -138,7 +139,7 @@ export class ChatService {
                   callbacks.onToken(data.content || '');
                   break;
                 case 'citations':
-                  callbacks.onCitations(data.citations || []);
+                  callbacks.onCitations((data.citations || []).map(toCitation));
                   break;
                 case 'metadata':
                   callbacks.onMetadata(data);

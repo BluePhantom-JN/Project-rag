@@ -176,7 +176,7 @@ uv pip install -r pyproject.toml
 # Start the development server
 uvicorn app.main:create_app --factory --reload --port 8000
 ```
-Interactive OpenAPI documentation will be accessible at: `http://localhost:8000/docs`
+Interactive OpenAPI documentation will be accessible at: `http://localhost:8000/api/v1/docs`
 
 ### 4. Run Angular Frontend
 ```bash

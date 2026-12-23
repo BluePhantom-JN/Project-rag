@@ -11,6 +11,7 @@ Orchestrates the intelligent agent lifecycle:
 """
 
 from __future__ import annotations
+from app.core.config import get_settings
 
 import json
 import time
@@ -341,7 +342,7 @@ class AgentOrchestrator:
         full_answer = "".join(accumulated_tokens)
         record_tokens(
             org_id=org_id,
-            model="gemini-2.0-flash",
+            model=get_settings().default_llm_model,
             prompt_tokens=len(prompt.split()),
             completion_tokens=len(full_answer.split())
         )

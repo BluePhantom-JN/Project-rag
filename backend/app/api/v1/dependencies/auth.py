@@ -45,7 +45,7 @@ from typing import Annotated
 
 import structlog
 from fastapi import Depends, Header, Path
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.constants import MembershipStatus, Permission, UserRole, has_permission
 from app.core.exceptions import ForbiddenError, UnauthorizedError
@@ -55,7 +55,9 @@ from app.modules.organizations.repository import MembershipRepository
 
 logger = structlog.get_logger(__name__)
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
+# HTTPBearer: Swagger "Authorize" accepts a pasted access token (login takes JSON,
+# so the OAuth2 password form could not work).
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 # =============================================================================
@@ -63,7 +65,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=F
 # =============================================================================
 
 async def get_current_user(
-    token: Annotated[str | None, Depends(oauth2_scheme)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> AccessTokenData:
     """
     Extract and verify the Bearer token.
@@ -76,6 +78,7 @@ async def get_current_user(
     happens in _resolve_tenant() — not on every single request,
     only on the first request that needs org-scoped access.
     """
+    token = credentials.credentials if credentials else None
     if not token:
         raise UnauthorizedError("Authorization header missing or malformed")
     return decode_access_token(token)
